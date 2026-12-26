@@ -1,8 +1,6 @@
 [workspace]
 resolver = "2"
 members = ["crates/xms-cli", "app/src-tauri"]
-# third-party source checkouts: path dependencies, not members
-exclude = ["craft"]
 
 [workspace.package]
 version = "0.1.0"
@@ -24,9 +22,10 @@ strip = true
 # Third-party Rust sources are pinned by commit, so every build is reproducible and nothing
 # depends on a checkout in a particular folder. Bump a pin together with a full test run.
 # xms-core (the shared core crate) is a pinned git dependency from
-# https://github.com/lumpchen/xms-core. Cargo ignores [patch] sections in dependency manifests,
-# so this workspace keeps the same patch blocks (and a copy of the patched craft/ sources) that
-# xms-core uses. Keep them in sync with xms-core's root Cargo.toml when bumping a pin.
+# https://github.com/lumpchen/xms-core. Its locally patched sources (craft/) live in that
+# repository. Cargo only honours [patch] from a workspace root, so this root manifest keeps
+# the same [patch.crates-io] declarations (pointing to pinned git revisions, no local files).
+# Keep them in sync with xms-core's root Cargo.toml when bumping a pin.
 #
 # craft-pdf's reader/rasteriser need the patched hayro trees vendored in craft-libs
 # (Cargo ignores dependency-local patches, so they are repeated here). Same rev as craft-pdf.
@@ -44,16 +43,3 @@ kurbo = { git = "https://github.com/storytold/craft-libs", rev = "f5bc55e24fb744
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "f5bc55e24fb744a299333afbc0c6167f7e576841" }
 linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "f5bc55e24fb744a299333afbc0c6167f7e576841" }
 
-# --- xms render port ---
-# DeckCraft with the xms render changes (branch xms-render-port, on top of 0bc288e), kept inside this folder
-# (craft/deckcraft-xms) so the project builds from a copy of this folder alone.
-[patch."https://github.com/storytold/deckcraft"]
-deckcraft-anim = { path = "craft/deckcraft-xms/crates/anim" }
-deckcraft-color = { path = "craft/deckcraft-xms/crates/color" }
-deckcraft-fonts = { path = "craft/deckcraft-xms/crates/fonts" }
-deckcraft-geom = { path = "craft/deckcraft-xms/crates/geom" }
-deckcraft-model = { path = "craft/deckcraft-xms/crates/model" }
-deckcraft-pdf = { path = "craft/deckcraft-xms/crates/pdf" }
-deckcraft-pptx = { path = "craft/deckcraft-xms/crates/pptx" }
-deckcraft-render = { path = "craft/deckcraft-xms/crates/render" }
-deckcraft-text = { path = "craft/deckcraft-xms/crates/text" }

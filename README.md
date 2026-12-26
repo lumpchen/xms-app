@@ -275,7 +275,7 @@ npx tauri build      # package: output under target/release/bundle/
 
 - Windows packages: `target/release/bundle/msi/` and `nsis/`.
 - macOS packages: `target/release/bundle/dmg/` and `.app`.
-- The `craft/` folder contains locally patched dependencies referenced by path from Cargo.toml (DeckCraft etc.) — **do not delete it**.
+- Locally patched dependencies (`craft/`: DeckCraft etc.) live in the shared [xms-core](https://github.com/lumpchen/xms-core) repository and are referenced from its Cargo.toml; xms-app fetches xms-core as a pinned git dependency. The root `Cargo.toml` only keeps the matching `[patch.crates-io]` declarations (Cargo only honours `[patch]` from a workspace root).
 - Code signing and notarisation are not configured yet.
 
 ### Command-line tool
@@ -343,5 +343,5 @@ cd app && npx tsc --noEmit
 ## Technical docs and dependencies
 
 - Architecture, modules, database and Tauri command reference: [docs/technical-overview.md](docs/technical-overview.md)
-- Document rendering/editing is built on storytold's open-source Rust projects: `craft-libs`, `pdfcraft`, `wordcraft`, `deckcraft`, `gridcraft` (pinned commits in the root `Cargo.toml`); locally patched copies live under `craft/`.
+- Document rendering/editing is built on storytold's open-source Rust projects: `craft-libs`, `pdfcraft`, `wordcraft`, `deckcraft`, `gridcraft` (pinned commits in the root `Cargo.toml`); locally patched copies live in the shared [xms-core](https://github.com/lumpchen/xms-core) repository under its `craft/` folder.
 - License: [MIT](Cargo.toml)

@@ -275,7 +275,7 @@ npx tauri build      # 打包：产物在 target/release/bundle/
 
 - Windows 打包产物：`target/release/bundle/msi/` 和 `nsis/`。
 - macOS 打包产物：`target/release/bundle/dmg/` 和 `.app`。
-- 仓库中的 `craft/` 目录包含 Cargo.toml 通过 path 引用的本地补丁依赖（DeckCraft 等），**不要删除**。
+- 本地补丁依赖（`craft/`：DeckCraft 等）统一放在共享核心库 [xms-core](https://github.com/lumpchen/xms-core) 仓库中，由其 Cargo.toml 引用；xms-app 以固定提交的 git 依赖拉取 xms-core。本仓库根 `Cargo.toml` 仅保留对应的 `[patch.crates-io]` 声明（Cargo 只读取工作区根清单里的 `[patch]`）。
 - 当前未配置代码签名和公证。
 
 ### 命令行工具
@@ -343,5 +343,5 @@ cd app && npx tsc --noEmit
 ## 技术文档与依赖
 
 - 架构、模块、数据库和 Tauri 命令说明：[docs/technical-overview.md](technical-overview.md)
-- 文档渲染/编辑基于 storytold 的开源 Rust 项目：`craft-libs`、`pdfcraft`、`wordcraft`、`deckcraft`、`gridcraft`（固定提交引入，见根 `Cargo.toml`）；`craft/` 中保存了本地补丁副本。
+- 文档渲染/编辑基于 storytold 的开源 Rust 项目：`craft-libs`、`pdfcraft`、`wordcraft`、`deckcraft`、`gridcraft`（固定提交引入，见根 `Cargo.toml`）；本地补丁副本保存在共享核心库 [xms-core](https://github.com/lumpchen/xms-core) 仓库的 `craft/` 目录中。
 - 许可证：[MIT](Cargo.toml)

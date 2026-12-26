@@ -33,8 +33,9 @@ npx tauri build          # .app and .dmg under target/release/bundle/
 # or: npx tauri dev
 ```
 
-`craft/deckcraft-xms` and `craft/craft-libs-xms` are local patched copies referenced by
-Cargo.toml/build files; keep `craft/` where it is.
+`craft/deckcraft-xms` and `craft/craft-libs-xms` are local patched copies kept in the shared
+xms-core repository (fetched as a pinned git dependency); xms-app no longer carries a local
+`craft/` copy.
 
 ## Things to know
 

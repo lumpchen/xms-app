@@ -22,14 +22,13 @@ xms-app 是一个离线桌面文档助手：把本机文件夹里的 PDF、Word�
 
 ```
 xms-app/
-├─ Cargo.toml            工作区；第三方库的固定提交；deckcraft 的本地补丁
+├─ Cargo.toml            工作区；第三方库的 [patch.crates-io] 固定提交（craft 补丁源码在 xms-core 仓库）
 ├─ crates/
 │  └─ xms-cli/           命令行前端，用来脚本化和验证核心
 ├─ app/
 │  ├─ src/               React 前端
 │  ├─ src-tauri/         Tauri 壳：把 xms-core 包成命令
 │  └─ dist/              前端构建产物（可再生）
-├─ craft/                第三方源码的本地副本（见第 9 节）
 ├─ models/paddle/        OCR 模型：det.onnx、cls.onnx、rec.onnx、keys.txt
 ├─ tests/                样例文件，供手工和集成测试使用
 ├─ .build-tools/libclang bindgen 需要的 libclang.dll
@@ -122,7 +121,7 @@ xms-app/
 | `pptx_show.rs` | 幻灯片放映：当前页、动画步骤、切换效果、备注；由 DeckCraft 的放映状态决定一次点击做什么，本模块把结果转成画面 |
 | `ai_edit.rs` | 对话式编辑：模型把一句话转成经过检查的小操作（加水印、转页等），再由 PDF 编辑器执行。**模型从不接触文件** |
 
-PPT 编辑所依赖的 DeckCraft 做了本地补丁（`craft/deckcraft-xms`），加了表格单元格的版面信息输出，详见第 9 节。Word 和 PPT 编辑器改动绘图对象后，会重置版面缓存，因为缓存感知不到图形尺寸变化。
+PPT 编辑所依赖的 DeckCraft 做了本地补丁（在 xms-core 仓库的 `craft/deckcraft-xms` 中），加了表格单元格的版面信息输出，详见第 9 节。Word 和 PPT 编辑器改动绘图对象后，会重置版面缓存，因为缓存感知不到图形尺寸变化。
 
 ### 4.4 水印与追溯
 
@@ -255,9 +254,9 @@ cd app; npx tauri build
 
 ## 9. 第三方源码与补丁
 
-- 渲染和编辑库以 **固定提交的 git 依赖** 引入，版本集中写在根 `Cargo.toml` 的 `[workspace.dependencies]` 和 `[patch.crates-io]`。`craft-libs` 升级时，`craft-pdf` 和 `[patch.crates-io]` 里所有条目要一起改。
-- `craft/` 是这些源码的本地副本，方便阅读和打补丁。其中 `craft/deckcraft-xms` 是带 xms 改动的 DeckCraft，通过 `[patch."https://github.com/storytold/deckcraft"]` 指向本地路径，所以**构建会用到它**，不能删。xms-core 仓库也带一份相同的 `craft/` 以便独立构建和测试；由于 Cargo 会忽略依赖清单里的 `[patch]`，本仓库根 `Cargo.toml` 也必须保留相同的 `[patch]` 段，升级这些固定提交时两边要一起改。主要改动：渲染输出里增加表格每个单元格的版面（`PlacedTable`、`PlacedCell`），即使单元格为空也排版，用于点击定位。
-- wordcraft 是固定提交 `700c309` 的 git 依赖（本地 `craft/wordcraft` 是另一个版本，仅供阅读）。
+- 渲染和编辑库以 **固定提交的 git 依赖** 引入。本地补丁副本（`craft/deckcraft-xms`、`craft/craft-libs-xms`）统一放在共享核心库 xms-core 仓库中，由 xms-core 的 `Cargo.toml` 通过 path 依赖引用；`craft-libs` 升级时，xms-core 的 `craft-pdf` 和 `[patch.crates-io]` 条目要一起改。主要改动：渲染输出里增加表格每个单元格的版面（`PlacedTable`、`PlacedCell`），即使单元格为空也排版，用于点击定位。
+- 由于 Cargo 只读取工作区根清单里的 `[patch]`，xms-app 根 `Cargo.toml` 保留了与 xms-core 一致的 `[patch.crates-io]` 声明（只是指向固定 git 提交的声明，不含本地 craft 源码）；升级固定提交时与 xms-core 同步。
+- wordcraft 是固定提交 `700c309` 的 git 依赖。
 - DeckCraft 自带的 AGENTS.md、CLAUDE.md 规则只适用于它自己的仓库，不适用于 xms-app。
 
 ## 10. 环境变量

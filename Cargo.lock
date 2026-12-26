@@ -1352,10 +1352,6 @@ dependencies = [
 [[package]]
 name = "craft-cfb"
 version = "0.1.0"
-
-[[package]]
-name = "craft-cfb"
-version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=4d175476c6d1f5edc677553509cf88e5178de228#4d175476c6d1f5edc677553509cf88e5178de228"
 
 [[package]]
@@ -1367,6 +1363,11 @@ source = "git+https://github.com/storytold/craft-libs?rev=8fa4db64a9bb943520259e
 name = "craft-cfb"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e#9888a585552d872ec94734daf064f96a0a25c41e"
+
+[[package]]
+name = "craft-cfb"
+version = "0.1.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 
 [[package]]
 name = "craft-cms"
@@ -1470,17 +1471,6 @@ dependencies = [
 [[package]]
 name = "craft-drawingml"
 version = "0.1.0"
-dependencies = [
- "chrono",
- "craft-xml 0.1.0",
- "kurbo",
- "log",
- "serde",
-]
-
-[[package]]
-name = "craft-drawingml"
-version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=4d175476c6d1f5edc677553509cf88e5178de228#4d175476c6d1f5edc677553509cf88e5178de228"
 dependencies = [
  "chrono",
@@ -1509,6 +1499,18 @@ source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734
 dependencies = [
  "chrono",
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
+ "kurbo",
+ "log",
+ "serde",
+]
+
+[[package]]
+name = "craft-drawingml"
+version = "0.1.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
+dependencies = [
+ "chrono",
+ "craft-xml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
  "kurbo",
  "log",
  "serde",
@@ -1931,16 +1933,6 @@ dependencies = [
 [[package]]
 name = "craft-opc"
 version = "0.1.0"
-dependencies = [
- "craft-xml 0.1.0",
- "craft-zip 0.1.0",
- "log",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-opc"
-version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=4d175476c6d1f5edc677553509cf88e5178de228#4d175476c6d1f5edc677553509cf88e5178de228"
 dependencies = [
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=4d175476c6d1f5edc677553509cf88e5178de228)",
@@ -1967,6 +1959,17 @@ source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734
 dependencies = [
  "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
  "craft-zip 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
+ "log",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "craft-opc"
+version = "0.1.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
+dependencies = [
+ "craft-xml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-zip 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
  "log",
  "thiserror 2.0.21",
 ]
@@ -2070,10 +2073,11 @@ dependencies = [
 [[package]]
 name = "craft-pptx"
 version = "0.1.0"
+source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e#9888a585552d872ec94734daf064f96a0a25c41e"
 dependencies = [
- "craft-drawingml 0.1.0",
- "craft-opc 0.1.0",
- "craft-xml 0.1.0",
+ "craft-drawingml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
+ "craft-opc 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
+ "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
  "kurbo",
  "log",
  "serde",
@@ -2084,11 +2088,11 @@ dependencies = [
 [[package]]
 name = "craft-pptx"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e#9888a585552d872ec94734daf064f96a0a25c41e"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
- "craft-drawingml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
- "craft-opc 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
- "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e)",
+ "craft-drawingml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-opc 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-xml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
  "kurbo",
  "log",
  "serde",
@@ -2314,15 +2318,6 @@ dependencies = [
 [[package]]
 name = "craft-xml"
 version = "0.1.0"
-dependencies = [
- "quick-xml 0.41.0",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-xml"
-version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=4d175476c6d1f5edc677553509cf88e5178de228#4d175476c6d1f5edc677553509cf88e5178de228"
 dependencies = [
  "quick-xml 0.41.0",
@@ -2361,12 +2356,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-zip"
+name = "craft-xml"
 version = "0.1.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
- "flate2",
+ "quick-xml 0.41.0",
+ "serde",
  "thiserror 2.0.21",
- "zip 9.9.0",
 ]
 
 [[package]]
@@ -2393,6 +2389,16 @@ dependencies = [
 name = "craft-zip"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e#9888a585552d872ec94734daf064f96a0a25c41e"
+dependencies = [
+ "flate2",
+ "thiserror 2.0.21",
+ "zip 9.9.0",
+]
+
+[[package]]
+name = "craft-zip"
+version = "0.1.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
@@ -2645,6 +2651,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-anim"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "deckcraft-geom",
  "deckcraft-model",
@@ -2654,13 +2661,15 @@ dependencies = [
 [[package]]
 name = "deckcraft-color"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
- "craft-drawingml 0.1.0",
+ "craft-drawingml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
 ]
 
 [[package]]
 name = "deckcraft-fonts"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "craft",
  "epaint_default_fonts",
@@ -2674,8 +2683,9 @@ dependencies = [
 [[package]]
 name = "deckcraft-geom"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
- "craft-drawingml 0.1.0",
+ "craft-drawingml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
  "kurbo",
  "serde",
 ]
@@ -2683,8 +2693,9 @@ dependencies = [
 [[package]]
 name = "deckcraft-model"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
- "craft-drawingml 0.1.0",
+ "craft-drawingml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
  "deckcraft-color",
  "deckcraft-geom",
  "serde",
@@ -2696,6 +2707,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-pdf"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "deckcraft-fonts",
@@ -2712,12 +2724,13 @@ dependencies = [
 [[package]]
 name = "deckcraft-pptx"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
- "craft-cfb 0.1.0",
- "craft-drawingml 0.1.0",
- "craft-opc 0.1.0",
- "craft-pptx 0.1.0",
- "craft-xml 0.1.0",
+ "craft-cfb 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-drawingml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-opc 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-pptx 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
+ "craft-xml 0.1.0 (git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c)",
  "deckcraft-color",
  "deckcraft-geom",
  "deckcraft-model",
@@ -2727,6 +2740,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-render"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "craft-metafile 0.1.0 (git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905)",
  "deckcraft-anim",
@@ -2747,6 +2761,7 @@ dependencies = [
 [[package]]
 name = "deckcraft-text"
 version = "0.20.0"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "chrono",
  "craft",
@@ -11291,7 +11306,7 @@ dependencies = [
 [[package]]
 name = "xms-core"
 version = "0.1.0"
-source = "git+https://github.com/lumpchen/xms-core?rev=668aff8ee704a82515141daaa08260cf4d15c0b2#668aff8ee704a82515141daaa08260cf4d15c0b2"
+source = "git+https://github.com/lumpchen/xms-core?rev=d836bb784a011d2ffc3bf6a5237d5df1f956e59c#d836bb784a011d2ffc3bf6a5237d5df1f956e59c"
 dependencies = [
  "anyhow",
  "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=f5bc55e24fb744a299333afbc0c6167f7e576841)",
