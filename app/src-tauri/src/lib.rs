@@ -10,13 +10,14 @@ use std::sync::{Arc, Mutex};
 
 use tauri::ipc::Response;
 use tauri::{AppHandle, Emitter, Manager, State};
+use serde::Serialize;
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use xms_core::docx_edit::{DocxSession, DocxState};
 use xms_core::pptx_edit::{PptxSession, PptxState};
 use xms_core::pptx_show::{ShowInfo, ShowSession, ShowWorker};
 use xms_core::pdf_edit::{AddSpec, EditSession};
-use xms_core::{Document, IndexLimits, Library, ScanReport, SearchHit, SearchQuery, Source, Tag, DEFAULT_EXTENSIONS};
+use xms_core::{Document, IndexLimits, Library, ScanReport, SearchHit, SearchQuery, Tag, DEFAULT_EXTENSIONS};
 
 mod ask;
 mod edit_ai;
@@ -104,9 +105,30 @@ async fn set_font_dirs(state: State<'_, AppState>, dirs: Vec<String>) -> CmdResu
 
 // ---- sources ----
 
+/// A configured source folder plus whether it still exists on disk.
+#[derive(Serialize)]
+struct SourceView {
+    id: i64,
+    path: String,
+    extensions: Vec<String>,
+    exists: bool,
+}
+
 #[tauri::command]
-async fn list_sources(state: State<'_, AppState>) -> CmdResult<Vec<Source>> {
-    with_lib(&state, |l| l.list_sources()).await
+async fn list_sources(state: State<'_, AppState>) -> CmdResult<Vec<SourceView>> {
+    with_lib(&state, |l| {
+        Ok(l
+            .list_sources()?
+            .into_iter()
+            .map(|s| SourceView {
+                exists: std::path::Path::new(&s.path).is_dir(),
+                id: s.id,
+                path: s.path,
+                extensions: s.extensions,
+            })
+            .collect())
+    })
+    .await
 }
 
 #[tauri::command]

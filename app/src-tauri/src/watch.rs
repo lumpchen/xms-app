@@ -1,9 +1,10 @@
 //! Keeps the index fresh: watches every source folder and, after the file system has been
 //! quiet for a moment, kicks off an incremental scan (unchanged files are skipped by size+mtime).
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
@@ -12,24 +13,57 @@ use xms_core::{is_skipped_dir_name, is_temp_file_name, Library, DEFAULT_EXTENSIO
 
 /// Wait this long after the last change before scanning (editors and downloads write in bursts).
 const QUIET: Duration = Duration::from_secs(2);
+/// How often the configured source folders are checked for being deleted or renamed away.
+const POLL: Duration = Duration::from_secs(2);
 
 pub struct Watch {
     tx: Mutex<Sender<()>>,
     watcher: Mutex<Option<RecommendedWatcher>>,
+    /// configured sources, kept in sync by [`rewatch`]
+    roots: Arc<Mutex<Vec<(i64, PathBuf)>>>,
 }
 
-/// Starts the debounce thread. Call [`rewatch`] to (re)attach to the current sources.
+/// Starts the debounce thread and a small monitor for vanished source folders. Call [`rewatch`] to
+/// (re)attach to the current sources.
 pub fn init(app: &AppHandle) -> Watch {
     let (tx, rx) = mpsc::channel::<()>();
-    let app = app.clone();
+    let debounce_app = app.clone();
     std::thread::spawn(move || {
         // block for the first event, then wait until things go quiet
         while rx.recv().is_ok() {
             while rx.recv_timeout(QUIET).is_ok() {}
-            crate::trigger_scan(&app);
+            crate::trigger_scan(&debounce_app);
         }
     });
-    Watch { tx: Mutex::new(tx), watcher: Mutex::new(None) }
+
+    let roots = Arc::new(Mutex::new(Vec::<(i64, PathBuf)>::new()));
+    let poll_roots = roots.clone();
+    let poll_app = app.clone();
+    std::thread::spawn(move || {
+        let mut missing: HashSet<i64> = HashSet::new();
+        loop {
+            std::thread::sleep(POLL);
+            let current = poll_roots.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            let mut now_missing = HashSet::new();
+            let mut newly_missing = false;
+            for (id, path) in current {
+                if !path.is_dir() {
+                    now_missing.insert(id);
+                    if !missing.contains(&id) {
+                        newly_missing = true;
+                    }
+                }
+            }
+            missing = now_missing;
+            if newly_missing {
+                // the scan drops the documents of folders that are gone; the source itself stays
+                // so Settings can show it as missing
+                crate::trigger_scan(&poll_app);
+            }
+        }
+    });
+
+    Watch { tx: Mutex::new(tx), watcher: Mutex::new(None), roots }
 }
 
 /// Does a change at `path` (under `root`) deserve a rescan?
@@ -74,10 +108,12 @@ mod tests {
 /// Replace the watcher with one covering the sources currently in the library.
 pub fn rewatch(app: &AppHandle) {
     let state = app.state::<crate::AppState>();
-    let roots: Vec<PathBuf> = match Library::open(&state.db).and_then(|l| l.list_sources()) {
-        Ok(s) => s.into_iter().map(|s| PathBuf::from(s.path)).collect(),
+    let roots: Vec<(i64, PathBuf)> = match Library::open(&state.db).and_then(|l| l.list_sources()) {
+        Ok(s) => s.into_iter().map(|s| (s.id, PathBuf::from(s.path))).collect(),
         Err(_) => return,
     };
+    *state.watch.roots.lock().unwrap_or_else(|e| e.into_inner()) = roots.clone();
+    let roots: Vec<PathBuf> = roots.into_iter().map(|(_, p)| p).collect();
     let tx = state.watch.tx.lock().unwrap().clone();
     let cb_roots = roots.clone();
     let made = notify::recommended_watcher(move |res: notify::Result<notify::Event>| match res {

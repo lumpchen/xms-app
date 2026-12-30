@@ -10,6 +10,8 @@ export interface Source {
   id: number;
   path: string;
   extensions: string[];
+  /** the folder still exists on disk */
+  exists: boolean;
 }
 
 /** Limits deciding which files are read whole and how much of a big file is indexed. */

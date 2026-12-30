@@ -477,4 +477,5 @@ export const en: Record<string, string> = {
   "当前密钥标识": "Current key ID",
   "导出密钥…": "Export key…",
   "导入密钥…": "Import key…",
+  "目录已不存在": "Folder not found",
 };

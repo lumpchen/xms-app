@@ -26,7 +26,7 @@ const docs: Doc[] = [
   doc("broken.docx", "docx", { status: "error", error: "docx read: invalid zip" }),
   ...Array.from({ length: 24 }, (_, i) => doc(`备忘录-${i + 1}.txt`, "txt")),
 ];
-const sources: Source[] = [{ id: 1, path: "D:\\Docs", extensions: ["pdf", "docx", "xlsx", "pptx", "txt", "md"] }];
+const sources: Source[] = [{ id: 1, path: "D:\\Docs", extensions: ["pdf", "docx", "xlsx", "pptx", "txt", "md"], exists: true }];
 
 function tags(): Tag[] {
   const m = new Map<string, number>();
@@ -66,7 +66,7 @@ export function installMock() {
       const a = (args ?? {}) as Record<string, any>;
       switch (cmd) {
         case "list_sources": return sources;
-        case "add_source": sources.push({ id: sources.length + 1, path: a.path, extensions: [] }); return sources.length;
+        case "add_source": sources.push({ id: sources.length + 1, path: a.path, extensions: [], exists: true }); return sources.length;
         case "remove_source": sources.splice(0, sources.length, ...sources.filter((s) => s.id !== a.id)); return null;
         case "count_documents": return docs.length;
         case "format_counts": {

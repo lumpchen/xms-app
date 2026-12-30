@@ -150,10 +150,11 @@ export function SettingsDialog(p: Props) {
                 )}
                 <ul className="sources roomy">
                   {p.sources.map((s) => (
-                    <li key={s.id} className="src-block">
-                      <div className="src-row" title={s.path}>
+                    <li key={s.id} className={"src-block" + (s.exists ? "" : " missing")}>
+                      <div className="src-row" title={s.exists ? s.path : t("{path}（文件夹不存在）", { path: s.path })}>
                         <button className="twisty" aria-expanded={open === s.id} title={t("详情")} onClick={() => setOpen(open === s.id ? null : s.id)}>{open === s.id ? "▾" : "▸"}</button>
-                        <span className="path">{s.path}</span>
+                        <span className={"path" + (s.exists ? "" : " missing")}>{s.path}</span>
+                        {!s.exists && <span className="badge warn">{t("目录已不存在")}</span>}
                         <button className="icon danger" title={t("移除（不删除文件）")} onClick={() => p.onRemoveSource(s)}>×</button>
                       </div>
                       <StatsSummary stats={statsOf(s.id)} />
