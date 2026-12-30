@@ -13,6 +13,7 @@ import { FindBar } from "./FindBar";
 import { UnlockForm } from "./UnlockForm";
 import { loadThumb } from "./Thumb";
 import { FileTypeIcon } from "./FileTypeIcon";
+import { JsonView } from "./JsonView";
 import { applyDomHighlights, clearDomHighlights, collectTextRanges, scrollRangeIntoView } from "../domFind";
 
 /**
@@ -210,6 +211,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
     }
   }
   const isMd = doc != null && doc.ext === "md";
+  const isJson = doc != null && doc.ext === "json";
   useEffect(() => {
     if (!(showText || isText) || id == null || text !== null) return;
     api.getContent(id).then(setText);
@@ -376,7 +378,15 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
     <div className="detail">
       <div className={"preview" + (isText ? " textual" : "")}>
         {isMd && text !== null && <MdView text={text} onOpen={() => setZoom(true)} />}
-        {isText && !(isMd && text !== null) && (
+        {isJson && text !== null && (
+          <JsonView
+            text={text}
+            onClick={() => window.getSelection()?.isCollapsed !== false && setZoom(true)}
+            title={t("点击放大查看")}
+            style={{ cursor: "zoom-in" }}
+          />
+        )}
+        {isText && !(isMd && text !== null) && !(isJson && text !== null) && (
           <pre
             className="text-preview"
             onClick={text !== null ? () => window.getSelection()?.isCollapsed !== false && setZoom(true) : undefined}
@@ -459,6 +469,8 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
               </div>
             ) : isMd ? (
               <MdView text={text!} className="viewer-md" hostRef={mdHostRef} />
+            ) : isJson ? (
+              <JsonView text={text!} className="viewer-text" hostRef={preHostRef} />
             ) : (
               <pre ref={preHostRef} className="text-preview viewer-text">{text}</pre>
             )}
