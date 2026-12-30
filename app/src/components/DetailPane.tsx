@@ -12,6 +12,7 @@ import { SheetGrid, type SheetFocus } from "./SheetGrid";
 import { FindBar } from "./FindBar";
 import { UnlockForm } from "./UnlockForm";
 import { loadThumb } from "./Thumb";
+import { FileTypeIcon } from "./FileTypeIcon";
 import { applyDomHighlights, clearDomHighlights, collectTextRanges, scrollRangeIntoView } from "../domFind";
 
 /**
@@ -417,7 +418,12 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
             }}
           />
         )}
-        {!isText && !img && !busy && doc?.status !== "protected" && <div className="muted">{previewErr ? t("此类型暂无预览") : t("无预览")}</div>}
+        {!isText && !img && !busy && doc?.status !== "protected" && (
+          <div className="preview-empty">
+            {doc && <FileTypeIcon ext={doc.ext} className="preview-file-icon" />}
+            <div className="muted">{previewErr ? t("此类型暂无预览") : t("无预览")}</div>
+          </div>
+        )}
       </div>
       {zoom && (isGrid || (isText && text !== null)) && (
         <div className="viewer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setZoom(false)}>

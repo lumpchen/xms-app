@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api, pngToUrl } from "../api";
+import { FileTypeIcon } from "./FileTypeIcon";
 
 // Small LRU of object URLs so scrolling back doesn't re-fetch thumbnails. An entry is for one version of the
 // file (its `indexed_at`): a file that was saved again under the same name is a new version, and its old picture
@@ -90,7 +91,7 @@ export function Thumb({ id, ext, version }: { id: number; ext: string; version: 
 
   return (
     <div className="thumb" ref={ref}>
-      {url ? <img src={url} alt="" draggable={false} /> : <span className="thumb-ext">{ext}</span>}
+      {url ? <img src={url} alt="" draggable={false} /> : <FileTypeIcon ext={ext} className="thumb-icon" />}
     </div>
   );
 }
