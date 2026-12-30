@@ -93,25 +93,49 @@ export function SelectLayer({ docId, page, scale, imgRef }: { docId: number; pag
   }, [pick, layer]);
 
   if (!layer) return null;
+  const pageW = layer.w * scale;
+  const pageH = layer.h * scale;
+  const copyPos = (left: number, top: number, width: number, height: number): React.CSSProperties => {
+    const W = 108;
+    const H = 30;
+    const G = 6;
+    const h = pageW - (left + width) < W ? { right: 0 } : { left: 0 };
+    if (top >= H + G) return { ...h, bottom: `calc(100% + ${G}px)` };
+    if (pageH - (top + height) >= H + G) return { ...h, top: `calc(100% + ${G}px)` };
+    if (pageW - (left + width) >= W + G) return { left: `calc(100% + ${G}px)`, top: 0 };
+    if (left >= W + G) return { right: `calc(100% + ${G}px)`, top: 0 };
+    return { ...h, top: `calc(100% + ${G}px)` };
+  };
   return (
     <div className="sl" onMouseDown={(e) => e.target === e.currentTarget && setPick(null)}>
-      {layer.images.map(([x, y, w, h], i) => (
-        <div
-          key={`i${i}`}
-          className={"sl-img" + (pick === i ? " on" : "")}
-          style={{ left: x * scale, top: y * scale, width: w * scale, height: h * scale }}
-          onMouseDown={() => {
-            window.getSelection()?.removeAllRanges();
-            setPick(i);
-          }}
-        >
-          {pick === i && (
-            <button className="sl-copy" onMouseDown={(e) => e.stopPropagation()} onClick={() => copyPicture(i)}>
-              {t("复制图片")}
-            </button>
-          )}
-        </div>
-      ))}
+      {layer.images.map(([x, y, w, h], i) => {
+        const left = x * scale;
+        const top = y * scale;
+        const width = w * scale;
+        const height = h * scale;
+        return (
+          <div
+            key={`i${i}`}
+            className={"sl-img" + (pick === i ? " on" : "")}
+            style={{ left, top, width, height }}
+            onMouseDown={() => {
+              window.getSelection()?.removeAllRanges();
+              setPick(i);
+            }}
+          >
+            {pick === i && (
+              <button
+                className="sl-copy"
+                style={copyPos(left, top, width, height)}
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={() => copyPicture(i)}
+              >
+                {t("复制图片")}
+              </button>
+            )}
+          </div>
+        );
+      })}
       {layer.lines.map((l, i) => (
         <Line key={`t${i}`} {...l} scale={scale} />
       ))}
