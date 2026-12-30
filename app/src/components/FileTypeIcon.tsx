@@ -35,20 +35,20 @@ set("image", "png", "jpg", "jpeg", "bmp", "webp", "gif", "tif", "tiff", "svg", "
 set("code", "html", "htm", "xml", "yaml", "yml", "toml", "ini", "css", "js", "ts", "tsx", "jsx", "py", "rs", "java", "c", "cpp", "h", "sh", "sql");
 
 const COLOR: Record<Kind, string> = {
-  md: "#6d96e8",
-  json: "#dd9e4f",
-  text: "#96a1b3",
-  csv: "#5fbb95",
-  doc: "#6785c0",
-  xls: "#62a684",
-  ppt: "#e1876e",
-  odt: "#5cacc6",
-  ods: "#72bd8f",
-  odp: "#e1876e",
-  pdf: "#e27b7b",
-  image: "#5bb8ad",
-  code: "#a18fe3",
-  generic: "#b0b8c5",
+  md: "#4a7fe0",
+  json: "#d98e2e",
+  text: "#7d899c",
+  csv: "#2fa684",
+  doc: "#496fae",
+  xls: "#418d67",
+  ppt: "#d96a4d",
+  odt: "#359fc0",
+  ods: "#45b06c",
+  odp: "#d96a4d",
+  pdf: "#df5151",
+  image: "#34a69b",
+  code: "#8f6ce0",
+  generic: "#9ea6b3",
 };
 
 function Glyph({ kind }: { kind: Kind }) {
@@ -125,7 +125,7 @@ export function FileTypeIcon({ ext, className }: { ext: string; className?: stri
   return (
     <svg className={"file-icon" + (className ? " " + className : "")} viewBox="0 0 64 64" aria-hidden="true">
       <path d="M16 4h20l16 16v36a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill={color} />
-      <path d="M36 4l16 16H36V4z" fill="#000" fillOpacity=".14" />
+      <path d="M36 4l16 16H36V4z" fill="#000" fillOpacity=".17" />
       <Glyph kind={kind} />
     </svg>
   );
