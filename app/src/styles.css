@@ -256,12 +256,12 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .tagbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .tagbox input { flex: 1; min-width: 140px; border: 1px dashed var(--line); background: transparent; border-radius: 6px; padding: 4px 8px; outline: none; }
 .tagbox input:focus { border-color: var(--accent); border-style: solid; }
-.info { margin: 0; display: grid; gap: 4px; }
-.info div { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 24px; align-items: baseline; }
-.info dt { color: var(--muted); white-space: nowrap; }
-.info dd { margin: 0; overflow-wrap: anywhere; text-align: right; min-width: 0; }
-.info dd .info-path-wrap { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; width: 100%; }
-.info dd .info-path { border: 0; background: transparent; padding: 0; font: inherit; color: var(--accent); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; cursor: pointer; }
+.info { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 24px; row-gap: 6px; align-items: baseline; }
+.info div { display: contents; }
+.info dt { color: var(--text); font-weight: 600; white-space: nowrap; }
+.info dd { margin: 0; color: var(--text); font-weight: 600; overflow-wrap: anywhere; text-align: left; min-width: 0; }
+.info dd .info-path-wrap { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; width: 100%; }
+.info dd .info-path { border: 0; background: transparent; padding: 0; font: inherit; color: var(--accent); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; cursor: pointer; }
 .info dd .info-path:hover { text-decoration: underline; }
 .info dd .info-copy { flex: none; width: 22px; height: 22px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.12s; }
 .info-path-wrap:hover .info-copy, .info-path-wrap:focus-within .info-copy, .info-copy.ok, .info-copy.fail { opacity: 1; }
