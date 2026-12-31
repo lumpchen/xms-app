@@ -73,6 +73,136 @@ function MdView({ text, className, onOpen, hostRef }: { text: string; className?
   );
 }
 
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+function textWidth(text: string, font: string): number {
+  if (measureCtx === undefined) measureCtx = document.createElement("canvas").getContext("2d");
+  if (!measureCtx) return text.length * 7;
+  measureCtx.font = font;
+  return measureCtx.measureText(text).width;
+}
+
+/** Fits a path on one line, keeping the start and (when possible) the file name, with an ellipsis between them. */
+function fitPath(path: string, maxWidth: number, font: string): string {
+  const measure = (s: string) => textWidth(s, font);
+  if (maxWidth <= 0) return "…";
+  if (measure(path) <= maxWidth) return path;
+  const ell = "…";
+  const sep = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
+  if (sep > 0) {
+    const sepChar = path[sep];
+    const tail = path.slice(sep + 1);
+    const suffix = ell + sepChar + tail;
+    if (tail && measure(suffix) < maxWidth) {
+      const headBudget = maxWidth - measure(suffix);
+      const dir = path.slice(0, sep);
+      let lo = 0;
+      let hi = dir.length;
+      let best = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const prefix = dir.slice(0, mid).replace(/[\\/]+$/, "");
+        if (measure(prefix) <= headBudget) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      const head = dir.slice(0, best).replace(/[\\/]+$/, "");
+      return head ? `${head}${ell}${sepChar}${tail}` : suffix;
+    }
+  }
+  const chars = Array.from(path);
+  let lo = 0;
+  let hi = chars.length;
+  while (lo < hi) {
+    const kept = Math.ceil((lo + hi) / 2);
+    const tailN = Math.ceil(kept * 0.65);
+    const headN = kept - tailN;
+    const candidate = chars.slice(0, headN).join("") + ell + chars.slice(chars.length - tailN).join("");
+    if (measure(candidate) <= maxWidth) lo = kept;
+    else hi = kept - 1;
+  }
+  if (lo <= 0) return ell;
+  const tailN = Math.ceil(lo * 0.65);
+  const headN = lo - tailN;
+  return chars.slice(0, headN).join("") + ell + chars.slice(chars.length - tailN).join("");
+}
+
+/** The file path in the info list: truncated in the middle to fit, with a copy button shown on hover. */
+function PathInfo({ path, onReveal }: { path: string; onReveal: () => void }) {
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const copyRef = useRef<HTMLButtonElement>(null);
+  const [shown, setShown] = useState(path);
+  const [copyState, setCopyState] = useState<"idle" | "ok" | "fail">("idle");
+  const timer = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const fit = () => {
+      const cs = getComputedStyle(el);
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const copyW = copyRef.current ? copyRef.current.offsetWidth + 6 : 0;
+      const next = fitPath(path, el.clientWidth - copyW - 2, font);
+      setShown((prev) => (prev === next ? prev : next));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [path]);
+
+  useEffect(
+    () => () => {
+      if (timer.current != null) window.clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(path);
+      setCopyState("ok");
+    } catch {
+      setCopyState("fail");
+    }
+    if (timer.current != null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopyState("idle"), 1500);
+  }
+
+  return (
+    <span className="info-path-wrap" ref={wrapRef}>
+      <button type="button" className="info-path" onClick={onReveal} title={`${t("在文件夹中显示")}\n${path}`}>
+        {shown}
+      </button>
+      <button
+        ref={copyRef}
+        type="button"
+        className={"info-copy" + (copyState === "ok" ? " ok" : copyState === "fail" ? " fail" : "")}
+        onClick={copy}
+        title={copyState === "ok" ? t("已复制") : copyState === "fail" ? t("复制失败") : t("复制路径")}
+        aria-label={t("复制路径")}
+      >
+        {copyState === "ok" ? (
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 8.5l3.2 3.2L13 4.8" />
+          </svg>
+        ) : copyState === "fail" ? (
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        ) : (
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+            <path d="M3.5 10.5h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v1" />
+          </svg>
+        )}
+      </button>
+    </span>
+  );
+}
+
 /** Plain-text formats: shown as text rather than rendered to an image. */
 const TEXT_EXTS = new Set(["txt", "md", "csv", "log", "json"]);
 /** Workbooks: shown as a spreadsheet grid with sheet tabs, not as page images. */
@@ -101,6 +231,8 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
   const [newTag, setNewTag] = useState("");
   const [text, setText] = useState<string | null>(null);
   const [showText, setShowText] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "ok" | "fail">("idle");
+  const copyTimer = useRef<number | null>(null);
   const [thumb, setThumb] = useState<string | null>(null);
   const [zoom, setZoom] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -118,6 +250,13 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
   const domRanges = useRef<Range[]>([]);
   const mdHostRef = useRef<HTMLDivElement>(null);
   const preHostRef = useRef<HTMLPreElement>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current != null) window.clearTimeout(copyTimer.current);
+    },
+    [],
+  );
 
   // while the full render is pending, show the (cached) list thumbnail blurred in its place
   useEffect(() => {
@@ -141,6 +280,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
     setMaxPage(null);
     setShowText(false);
     setText(null);
+    setCopyState("idle");
     setNote(null);
     if (id == null) return;
     let live = true;
@@ -364,14 +504,29 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
     onChanged();
   }
 
-  const rows: [string, string][] = [
+  /** Copies the extracted text; loads it first if the section has not been expanded yet. */
+  async function copyExtractedText() {
+    if (!doc) return;
+    try {
+      const value = text ?? (await api.getContent(doc.id));
+      if (text === null) setText(value);
+      await navigator.clipboard.writeText(value);
+      setCopyState("ok");
+    } catch {
+      setCopyState("fail");
+    }
+    if (copyTimer.current != null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopyState("idle"), 1500);
+  }
+
+  const rows: [string, string, (() => void)?][] = [
     [t("类型"), doc.ext.toUpperCase()],
     [t("大小"), fmtSize(doc.size)],
     [t("页数"), doc.pages != null ? String(doc.pages) : "—"],
     [t("作者"), doc.author ?? "—"],
     [t("创建"), fmtMetaDate(doc.created)],
     [t("修改"), fmtMetaDate(doc.modified) !== "—" ? fmtMetaDate(doc.modified) : fmtDate(doc.mtime)],
-    [t("位置"), doc.path],
+    [t("位置"), doc.path, () => api.revealDocument(doc.id)],
   ];
 
   return (
@@ -522,10 +677,10 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
 
       <h3>{t("信息")}</h3>
       <dl className="info">
-        {rows.map(([k, v]) => (
+        {rows.map(([k, v, action]) => (
           <div key={k}>
             <dt>{k}</dt>
-            <dd title={v}>{v}</dd>
+            <dd title={action ? undefined : v}>{action ? <PathInfo path={v} onReveal={action} /> : v}</dd>
           </div>
         ))}
       </dl>
@@ -533,6 +688,10 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
       <h3>
         {t("提取的文本")}{" "}
         <button className="link" onClick={() => setShowText(!showText)}>{showText ? t("收起") : t("展开")}</button>
+        {" · "}
+        <button className="link" onClick={copyExtractedText} title={t("复制提取的文本")}>
+          {copyState === "ok" ? t("已复制") : copyState === "fail" ? t("复制失败") : t("复制")}
+        </button>
       </h3>
       {showText && <pre className="text">{text ?? t("加载中…")}</pre>}
     </div>

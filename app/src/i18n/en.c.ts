@@ -39,6 +39,9 @@ export const en: Record<string, string> = {
   "提取的文本": "Extracted text",
   "收起": "Hide",
   "展开": "Show",
+  "复制提取的文本": "Copy extracted text",
+  "已复制": "Copied",
+  "复制失败": "Failed to copy",
 
   // ResultList
   "没有找到匹配的文档": "No matching documents",
@@ -478,4 +481,5 @@ export const en: Record<string, string> = {
   "导出密钥…": "Export key…",
   "导入密钥…": "Import key…",
   "目录已不存在": "Folder not found",
+  "复制路径": "Copy path",
 };
