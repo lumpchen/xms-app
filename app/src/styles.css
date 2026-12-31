@@ -258,8 +258,8 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .tagbox input:focus { border-color: var(--accent); border-style: solid; }
 .info { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 24px; row-gap: 6px; align-items: baseline; }
 .info div { display: contents; }
-.info dt { color: var(--text); font-weight: 600; white-space: nowrap; }
-.info dd { margin: 0; color: var(--text); font-weight: 600; overflow-wrap: anywhere; text-align: left; min-width: 0; }
+.info dt { color: var(--text); white-space: nowrap; }
+.info dd { margin: 0; color: var(--text); overflow-wrap: anywhere; text-align: left; min-width: 0; }
 .info dd .info-path-wrap { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; width: 100%; }
 .info dd .info-path { border: 0; background: transparent; padding: 0; font: inherit; color: var(--accent); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; cursor: pointer; }
 .info dd .info-path:hover { text-decoration: underline; }
