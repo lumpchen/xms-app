@@ -330,6 +330,11 @@ export function PreviewViewer({ doc, page: initialPage, maxPage: knownMax, onClo
     if (pages != null && page >= pages) go(pages - 1, pages - 1);
   }, [pages, page, go]);
 
+  // a text selection belongs to the page it was made on
+  useEffect(() => {
+    window.getSelection()?.removeAllRanges();
+  }, [doc.id, page]);
+
   // a keyboard move can take the caret to another page: show it
   const caretPage = dx.st?.caret?.page;
   const caretKey = dx.st ? `${dx.st.revision}|${caretPage}|${dx.st.caret?.y}` : "";
@@ -740,7 +745,7 @@ export function PreviewViewer({ doc, page: initialPage, maxPage: knownMax, onClo
                       <PageItemsLayer ed={ed} session={st.session} revision={st.revision} page={page} scale={pct / 100} placing={placing} onPlaced={() => setPlacing(null)} barHost={barHost} all={editing} />
                     )}
                     {isDocx && textOpen && dx.st && base && !working && <DocxEditLayer dx={dx} page={page} scale={pct / 100} />}
-                    {SELECTABLE.has(doc.ext) && !(isDocx && textOpen) && base && <SelectLayer docId={doc.id} page={page} scale={pct / 100} imgRef={imgRef} />}
+                    {SELECTABLE.has(doc.ext) && !(isDocx && textOpen) && base && <SelectLayer key={`${doc.id}:${page}`} docId={doc.id} page={page} scale={pct / 100} imgRef={imgRef} />}
                     {findOpen && findQuery && base && (
                       <FindHighlights
                         doc={doc}

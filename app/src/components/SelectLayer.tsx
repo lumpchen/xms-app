@@ -9,19 +9,18 @@ export const SELECTABLE = new Set(["docx", "pptx"]);
 /** One line of text, invisible, stretched to the width the line has on the page so selecting it lines up with the picture. */
 function Line({ x, y, w, h, text, scale }: { x: number; y: number; w: number; h: number; text: string; scale: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState(1);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.transform = "none";
     const own = el.scrollWidth;
-    setFit(own > 0 ? (w * scale) / own : 1);
+    el.style.transform = `scaleX(${own > 0 ? (w * scale) / own : 1})`;
   }, [text, w, h, scale]);
   return (
     <div
       ref={ref}
       className="sl-line"
-      style={{ left: x * scale, top: y * scale, height: h * scale, lineHeight: `${h * scale}px`, fontSize: (h * scale) / 1.2, transform: `scaleX(${fit})` }}
+      style={{ left: x * scale, top: y * scale, height: h * scale, lineHeight: `${h * scale}px`, fontSize: (h * scale) / 1.2 }}
     >
       {text}
     </div>
