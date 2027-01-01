@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { api, confirmAction, pickKeyFile, pickKeySavePath } from "../api";
 import { fmtSize } from "../format";
 import { getLang, LANGS, setLang, t } from "../i18n";
-import type { FontDir, Source, SourceStats } from "../types";
+import type { FontDir, Source, SourceStats, Tag } from "../types";
 import { FolderStats, StatsSummary } from "./FolderStats";
+import { FolderTags } from "./FolderTags";
 import { FolderTypes } from "./FolderTypes";
 import { IndexSettings } from "./IndexSettings";
 import { ModelSettings } from "./ModelSettings";
@@ -14,11 +15,13 @@ interface Props {
   /** the page to open on */
   initialTab?: Tab;
   sources: Source[];
+  allTags: Tag[];
   scanning: boolean;
   fontDirs: FontDir[];
   onAddSource: () => void;
   onRemoveSource: (s: Source) => void;
   onSetExtensions: (s: Source, extensions: string[]) => Promise<void>;
+  onSetTags: (s: Source, tags: string[]) => Promise<void>;
   onScan: () => void;
   onAddFontDir: () => void;
   onRemoveFontDir: (path: string) => void;
@@ -164,6 +167,7 @@ export function SettingsDialog(p: Props) {
                       )}
                       <StatsSummary stats={statsOf(s.id)} />
                       {open === s.id && <FolderTypes source={s} scanning={p.scanning} onApply={(exts) => p.onSetExtensions(s, exts)} />}
+                      {open === s.id && <FolderTags source={s} allTags={p.allTags} onApply={(names) => p.onSetTags(s, names)} />}
                       {open === s.id && <FolderStats stats={statsOf(s.id)} />}
                     </li>
                   ))}

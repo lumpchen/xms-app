@@ -794,8 +794,9 @@ button.stat-chip.warn.on { background: #c98a00; }
 .source-tagbox { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .source-tagbox input { background: var(--panel); }
 
-.folder-types { margin: 8px 0 4px 22px; }
-.folder-types h4 { margin: 0 0 6px; font-size: 12px; opacity: 0.75; font-weight: 600; }
+.folder-types, .folder-tags { margin: 8px 0 4px 22px; }
+.folder-types h4, .folder-tags h4 { margin: 0 0 6px; font-size: 12px; opacity: 0.75; font-weight: 600; }
+.folder-tags .tagbox { margin-bottom: 2px; }
 .type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .type-chip { border: 1px solid var(--line); background: var(--bg); color: inherit; opacity: 0.6; border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
 .type-chip.on { opacity: 1; background: var(--sel); color: var(--accent); border-color: var(--accent); font-weight: 600; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
 import type { Tag } from "../types";
+import { normalizeTags } from "../tagUtils";
 
 interface Props {
   path: string;
@@ -12,15 +13,6 @@ interface Props {
   allTags: Tag[];
   onConfirm: (exts: string[], tags: string[]) => Promise<void>;
   onCancel: () => void;
-}
-
-function normalizeTags(names: string[]): string[] {
-  const out: string[] = [];
-  for (const raw of names) {
-    const name = raw.trim();
-    if (name && !out.some((n) => n.toLowerCase() === name.toLowerCase())) out.push(name);
-  }
-  return out;
 }
 
 /**

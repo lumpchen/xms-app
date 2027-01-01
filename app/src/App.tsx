@@ -290,6 +290,17 @@ export default function App() {
     }
   }
 
+  async function setSourceTags(s: Source, names: string[]) {
+    setError(null);
+    try {
+      await api.setSourceTags(s.id, names);
+      await refreshMeta();
+      setReload((n) => n + 1);
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
   /** a click or key on a row: plain = just that one; Ctrl = add or remove it; Shift = everything from the last one clicked */
   function selectRow(id: number, mods: { ctrl: boolean; shift: boolean }) {
     if (mods.shift && anchor.current != null) {
@@ -541,11 +552,13 @@ export default function App() {
         <SettingsDialog
           initialTab={settingsTab}
           sources={sources}
+          allTags={tags}
           scanning={scanning}
           fontDirs={fontDirs}
           onAddSource={addSource}
           onRemoveSource={removeSource}
           onSetExtensions={setSourceExtensions}
+          onSetTags={setSourceTags}
           onScan={startScan}
           onAddFontDir={addFontDir}
           onRemoveFontDir={removeFontDir}
