@@ -94,8 +94,8 @@ export function ResultList({ view, hits, selectedId, checked, loading, hasMore, 
         <li role="option" aria-selected={doc.id === selectedId} className={(doc.id === selectedId ? "sel" : "") + (checked.has(doc.id) ? " checked" : "")} onClick={(e) => onSelect(doc.id, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })}>
           {view !== "compact" && <Thumb id={doc.id} ext={doc.ext} version={doc.indexed_at} />}
           <div className="meta">
-            <div className="title"><Highlight text={displayName(doc)} terms={terms} /></div>
-            {doc.title && doc.title !== doc.name && <div className="sub">{doc.name}</div>}
+            <div className="title" title={displayName(doc)}><Highlight text={displayName(doc)} terms={terms} /></div>
+            {doc.title && doc.title !== doc.name && <div className="sub doc-name" title={doc.name}>{doc.name}</div>}
             {groupDuplicates && <div className="sub dup-path" title={doc.path}>{doc.path}</div>}
             {snippet && <div className="snippet"><Snippet text={snippet} /></div>}
             <div className="sub" title={view === "gallery" ? displayName(doc) : undefined}>
