@@ -385,6 +385,29 @@ async fn get_document(state: State<'_, AppState>, id: i64) -> CmdResult<Option<D
     with_lib(&state, move |l| l.get_document(id)).await
 }
 
+/// The raw source of an HTML document, for rendering its sanitized preview.
+#[tauri::command]
+async fn get_html_source(state: State<'_, AppState>, id: i64) -> CmdResult<String> {
+    let path = doc_path(&state, id).await?;
+    tauri::async_runtime::spawn_blocking(move || -> anyhow::Result<String> {
+        let bytes = std::fs::read(&path)?;
+        Ok(decode_html_text(&bytes))
+    })
+    .await
+    .map_err(err)?
+    .map_err(err)
+}
+
+fn decode_html_text(bytes: &[u8]) -> String {
+    if let Some((enc, bom_len)) = encoding_rs::Encoding::for_bom(bytes) {
+        return enc.decode_without_bom_handling(&bytes[bom_len..]).0.into_owned();
+    }
+    match std::str::from_utf8(bytes) {
+        Ok(s) => s.to_string(),
+        Err(_) => encoding_rs::GBK.decode_without_bom_handling(bytes).0.into_owned(),
+    }
+}
+
 /// Extracted text, capped so a huge file doesn't flood the UI.
 #[tauri::command]
 async fn get_content(state: State<'_, AppState>, id: i64) -> CmdResult<String> {
@@ -1534,6 +1557,7 @@ pub fn run() {
             format_counts,
             get_document,
             get_content,
+            get_html_source,
             get_content_pages,
             get_thumbnail,
             trace_preview,

@@ -2,7 +2,7 @@ import { t } from "../i18n";
 import { STATUS } from "./FolderStats";
 import type { ScanReport, Source, Tag } from "../types";
 
-export const EXT_FILTERS = ["pdf", "docx", "xlsx", "pptx", "txt", "md", "png", "jpg"];
+export const EXT_FILTERS = ["pdf", "docx", "xlsx", "pptx", "txt", "md", "html", "png", "jpg"];
 
 const views = (): [string | null, string][] => [
   [null, t("全部文件")],

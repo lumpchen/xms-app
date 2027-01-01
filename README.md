@@ -113,6 +113,7 @@ So I built **xms-app** with Claude: it never moves or uploads your files. It ind
 | **Excel** | `.xlsx`, `.xlsm` | Metadata + text · grid preview · cross-sheet find | Read-only; export PDF; `.xls` metadata only |
 | **OpenDocument** | `.odt`, `.ods`, `.odp` | Metadata + text · search | No page preview or editing yet |
 | **Text / Markdown** | `.txt`, `.md`, `.csv`, `.log`, `.json` | Full-text index · text / Markdown preview + find | Encoding auto-detected |
+| **HTML** | `.html`, `.htm` | Full-text index · sanitized HTML preview + find | Scripts, styles and external media are not loaded |
 | **Images** | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.tif`, `.tiff` | OCR text (when available) · image preview | — |
 | **Legacy Office** | `.doc`, `.xls`, `.ppt` | Metadata only | Body extraction unsupported |
 

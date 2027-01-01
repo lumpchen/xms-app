@@ -23,13 +23,14 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"
 notify = "8"
+encoding_rs = "0.8"
 # folder-level tags live in the same SQLite library database as xms-core's tables
 rusqlite = { version = "0.32", features = ["bundled"] }
 # online model APIs and model downloads; the OS certificate store is used so company proxies work
 ureq = { version = "3", features = ["json", "platform-verifier"] }
-xms-core = { git = "https://github.com/lumpchen/xms-core", rev = "d836bb784a011d2ffc3bf6a5237d5df1f956e59c", features = ["image-preview", "pdf-preview", "pdf-edit", "pptx-preview", "word-preview", "excel-preview", "llm"] }
+xms-core = { git = "https://github.com/lumpchen/xms-core", rev = "61f10e365aceb332e97c34bd820f8a06623fb239", features = ["image-preview", "pdf-preview", "pdf-edit", "pptx-preview", "word-preview", "excel-preview", "llm"] }
 
 # ONNX Runtime no longer ships prebuilt Intel macOS binaries, so the Intel macOS build leaves out
 # PaddleOCR and uses the Tesseract fallback (install Tesseract for OCR on that build).
 [target.'cfg(not(all(target_os = "macos", target_arch = "x86_64")))'.dependencies]
-xms-core = { git = "https://github.com/lumpchen/xms-core", rev = "d836bb784a011d2ffc3bf6a5237d5df1f956e59c", features = ["paddle-ocr"] }
+xms-core = { git = "https://github.com/lumpchen/xms-core", rev = "61f10e365aceb332e97c34bd820f8a06623fb239", features = ["paddle-ocr"] }

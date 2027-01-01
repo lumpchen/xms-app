@@ -113,6 +113,7 @@
 | **Excel** | `.xlsx`、`.xlsm` | 元数据 + 正文 · 表格网格 · 跨工作表查找定位 | 只读预览；导出 PDF；`.xls` 仅元数据 |
 | **OpenDocument** | `.odt`、`.ods`、`.odp` | 元数据 + 正文 · 搜索 | 暂不支持页面预览与编辑 |
 | **文本 / Markdown** | `.txt`、`.md`、`.csv`、`.log`、`.json` | 全文索引 · 文本 / Markdown 预览 + 查找 | 自动识别编码 |
+| **HTML** | `.html`、`.htm` | 全文索引 · 安全渲染 HTML 预览 + 查找 | 不执行脚本、不加载样式和外部媒体 |
 | **图片** | `.png`、`.jpg`、`.jpeg`、`.bmp`、`.webp`、`.tif`、`.tiff` | OCR 识别文字（可用时） · 图片预览 | — |
 | **旧版 Office** | `.doc`、`.xls`、`.ppt` | 仅记录元数据 | 不支持正文提取 |
 

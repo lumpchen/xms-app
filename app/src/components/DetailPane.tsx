@@ -48,7 +48,15 @@ function FitTable(props: ComponentPropsWithoutRef<"table">) {
  * Rendered Markdown. Embedded HTML is parsed, then reduced to GitHub's allow-list (no script/style/iframe/on*
  * handlers). Links and images stay inert: nothing may navigate the app window or load remote content.
  */
-function MdView({ text, className, onOpen, hostRef }: { text: string; className?: string; onOpen?: () => void; hostRef?: RefObject<HTMLDivElement | null> }) {
+function htmlBody(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc
+    .querySelectorAll("script,style,noscript,template,iframe,frame,object,embed,link,meta,base,form,video,audio,source,track,canvas,svg")
+    .forEach((el) => el.remove());
+  return doc.body ? doc.body.innerHTML : html;
+}
+
+function MdView({ text, className, onOpen, hostRef, html }: { text: string; className?: string; onOpen?: () => void; hostRef?: RefObject<HTMLDivElement | null>; html?: boolean }) {
   return (
     <div
       ref={hostRef}
@@ -67,7 +75,7 @@ function MdView({ text, className, onOpen, hostRef }: { text: string; className?
           img: ({ alt }) => <span className="muted">{alt ? t("[图片：{alt}]", { alt }) : t("[图片]")}</span>,
         }}
       >
-        {text}
+        {html ? htmlBody(text) : text}
       </Markdown>
     </div>
   );
@@ -204,7 +212,7 @@ function PathInfo({ path, onReveal }: { path: string; onReveal: () => void }) {
 }
 
 /** Plain-text formats: shown as text rather than rendered to an image. */
-const TEXT_EXTS = new Set(["txt", "md", "csv", "log", "json"]);
+const TEXT_EXTS = new Set(["txt", "md", "csv", "log", "json", "html", "htm"]);
 /** Workbooks: shown as a spreadsheet grid with sheet tabs, not as page images. */
 /** Documents that can be saved as PDF. */
 const GRID_EXTS = new Set(["xlsx", "xlsm"]);
@@ -230,6 +238,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
   const [previewErr, setPreviewErr] = useState<string | null>(null);
   const [newTag, setNewTag] = useState("");
   const [text, setText] = useState<string | null>(null);
+  const [html, setHtml] = useState<string | null>(null);
   const [showText, setShowText] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "ok" | "fail">("idle");
   const copyTimer = useRef<number | null>(null);
@@ -280,6 +289,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
     setMaxPage(null);
     setShowText(false);
     setText(null);
+    setHtml(null);
     setCopyState("idle");
     setNote(null);
     if (id == null) return;
@@ -352,10 +362,24 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
   }
   const isMd = doc != null && doc.ext === "md";
   const isJson = doc != null && doc.ext === "json";
+  const isHtml = doc != null && (doc.ext === "html" || doc.ext === "htm");
+  const htmlReady = isHtml && !!html;
   useEffect(() => {
     if (!(showText || isText) || id == null || text !== null) return;
     api.getContent(id).then(setText);
   }, [showText, isText, id, text]);
+  useEffect(() => {
+    if (!isHtml || id == null) return;
+    let live = true;
+    setHtml(null);
+    api
+      .getHtmlSource(id)
+      .then((s) => live && setHtml(s))
+      .catch(() => live && setHtml(""));
+    return () => {
+      live = false;
+    };
+  }, [isHtml, id]);
 
   // reset find when the popup closes
   useEffect(() => {
@@ -424,7 +448,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
       setFindIndex(0);
       return;
     }
-    const host = isMd ? mdHostRef.current : preHostRef.current;
+    const host = isMd || isHtml ? mdHostRef.current : preHostRef.current;
     const ranges = host && findQuery ? collectTextRanges(host, findQuery, findCase) : [];
     domRanges.current = ranges;
     setFindCount(ranges.length);
@@ -436,7 +460,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
       clearDomHighlights();
     }
     return () => clearDomHighlights();
-  }, [zoom, isText, isGrid, isMd, text, findOpen, findQuery, findCase]);
+  }, [zoom, isText, isGrid, isMd, isHtml, text, html, findOpen, findQuery, findCase]);
 
   // workbook: ask the backend for matching cells (debounced while typing)
   useEffect(() => {
@@ -533,6 +557,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
     <div className="detail">
       <div className={"preview" + (isText ? " textual" : "")}>
         {isMd && text !== null && <MdView text={text} onOpen={() => setZoom(true)} />}
+        {htmlReady && <MdView text={html!} html onOpen={() => setZoom(true)} />}
         {isJson && text !== null && (
           <JsonView
             text={text}
@@ -541,7 +566,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
             style={{ cursor: "zoom-in" }}
           />
         )}
-        {isText && !(isMd && text !== null) && !(isJson && text !== null) && (
+        {isText && !(isMd && text !== null) && !(isJson && text !== null) && !htmlReady && (
           <pre
             className="text-preview"
             onClick={text !== null ? () => window.getSelection()?.isCollapsed !== false && setZoom(true) : undefined}
@@ -590,7 +615,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
           </div>
         )}
       </div>
-      {zoom && (isGrid || (isText && text !== null)) && (
+      {zoom && (isGrid || (isText && (isHtml ? htmlReady : text !== null))) && (
         <div className="viewer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setZoom(false)}>
           <div className="viewer">
             <div className="viewer-bar">
@@ -624,6 +649,8 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
               </div>
             ) : isMd ? (
               <MdView text={text!} className="viewer-md" hostRef={mdHostRef} />
+            ) : isHtml ? (
+              <MdView text={html ?? ""} html className="viewer-md" hostRef={mdHostRef} />
             ) : isJson ? (
               <JsonView text={text!} className="viewer-text" hostRef={preHostRef} />
             ) : (

@@ -36,6 +36,7 @@ export const api = {
   countDocuments: () => invoke<number>("count_documents"),
   getDocument: (id: number) => invoke<Doc | null>("get_document", { id }),
   getContent: (id: number) => invoke<string>("get_content", { id }),
+  getHtmlSource: (id: number) => invoke<string>("get_html_source", { id }),
   getContentPages: (id: number) => invoke<string[]>("get_content_pages", { id }),
   getThumbnail: (id: number) => invoke<ArrayBuffer>("get_thumbnail", { id }),
   gridMeta: (id: number) => invoke<GridSheet[]>("grid_meta", { id }),
