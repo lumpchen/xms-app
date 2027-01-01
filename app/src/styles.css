@@ -502,6 +502,7 @@ button.link { border: 0; background: transparent; color: var(--accent); text-tra
 .src-block.missing .src-row { background: var(--warn-bg); border-radius: 6px; padding: 4px 6px; margin: -4px -6px; }
 .src-block.missing .path.missing { color: var(--warn-text); text-decoration: line-through; font-weight: 600; }
 .src-block.missing .badge.warn { flex: none; white-space: nowrap; background: transparent; border-color: var(--warn-text); }
+.src-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0 26px; }
 .src-row .twisty { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 4px; }
 .stats-summary { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--muted); margin: 2px 0 0 26px; }
 .stats-total { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 4px 0 8px; font-size: 13px; }
@@ -788,6 +789,10 @@ button.stat-chip.warn.on { background: #c98a00; }
 .source-types-tools { display: flex; align-items: center; gap: 10px; font-size: 12px; }
 .source-types-tools .muted { margin-left: auto; }
 .source-types-error { margin: 0; color: var(--danger); font-size: 12px; }
+.source-tags { display: flex; flex-direction: column; gap: 5px; }
+.source-tags h3 { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
+.source-tagbox { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.source-tagbox input { background: var(--panel); }
 
 .folder-types { margin: 8px 0 4px 22px; }
 .folder-types h4 { margin: 0 0 6px; font-size: 12px; opacity: 0.75; font-weight: 600; }

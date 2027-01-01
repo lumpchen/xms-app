@@ -24,6 +24,7 @@ mod edit_ai;
 mod embed;
 mod models;
 mod remote;
+mod source_tags;
 mod watch;
 
 pub(crate) struct AppState {
@@ -105,23 +106,27 @@ async fn set_font_dirs(state: State<'_, AppState>, dirs: Vec<String>) -> CmdResu
 
 // ---- sources ----
 
-/// A configured source folder plus whether it still exists on disk.
+/// A configured source folder plus whether it still exists on disk and its folder-level tags.
 #[derive(Serialize)]
 struct SourceView {
     id: i64,
     path: String,
     extensions: Vec<String>,
     exists: bool,
+    tags: Vec<String>,
 }
 
 #[tauri::command]
 async fn list_sources(state: State<'_, AppState>) -> CmdResult<Vec<SourceView>> {
-    with_lib(&state, |l| {
+    let db = state.db.clone();
+    with_lib(&state, move |l| {
+        let tags = source_tags::by_source(&db)?;
         Ok(l
             .list_sources()?
             .into_iter()
             .map(|s| SourceView {
                 exists: std::path::Path::new(&s.path).is_dir(),
+                tags: tags.get(&s.id).cloned().unwrap_or_default(),
                 id: s.id,
                 path: s.path,
                 extensions: s.extensions,
@@ -129,6 +134,16 @@ async fn list_sources(state: State<'_, AppState>) -> CmdResult<Vec<SourceView>> 
             .collect())
     })
     .await
+}
+
+/// Sets the tags applied to every document in a source folder.
+#[tauri::command]
+async fn set_source_tags(state: State<'_, AppState>, id: i64, tags: Vec<String>) -> CmdResult<()> {
+    let db = state.db.clone();
+    tauri::async_runtime::spawn_blocking(move || source_tags::set(&db, id, &tags))
+        .await
+        .map_err(err)?
+        .map_err(err)
 }
 
 #[tauri::command]
@@ -275,6 +290,7 @@ fn run_scan(app: &AppHandle, db: &std::path::Path) {
             let mut report = lib.list_all_with(&mut |r| {
                 let _ = app.emit("scan-progress", r);
             }).map_err(|e| e.context("while listing files"))?;
+            source_tags::apply_all(db).map_err(|e| e.context("while applying folder tags"))?;
             let _ = app.emit("scan-listed", report.clone());
             report.failed += lib.process_pending(&mut |done, total| {
                 if done == total || done % 5 == 0 {
@@ -1451,6 +1467,7 @@ pub fn run() {
             // Opening once creates the schema before any command races to do it.
             let db = dir.join("library.db");
             Library::open(&db)?;
+            source_tags::init(&db)?;
             let watch = watch::init(app.handle());
             app.manage(AppState { db, scanning: AtomicBool::new(false), dirty: AtomicBool::new(false), purging: AtomicBool::new(false), cancel: Arc::new(AtomicBool::new(false)), watch, edits: Mutex::new(HashMap::new()), edit_seq: AtomicU64::new(1), docx_edits: Mutex::new(HashMap::new()), pptx_edits: Mutex::new(HashMap::new()), shows: Mutex::new(HashMap::new()) });
             watch::rewatch(app.handle());
@@ -1501,6 +1518,7 @@ pub fn run() {
             set_font_dirs,
             list_sources,
             add_source,
+            set_source_tags,
             default_extensions,
             get_index_limits,
             set_index_limits,

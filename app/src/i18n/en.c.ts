@@ -482,4 +482,7 @@ export const en: Record<string, string> = {
   "导入密钥…": "Import key…",
   "目录已不存在": "Folder not found",
   "复制路径": "Copy path",
+  "文件夹标签": "Folder tags",
+  "这些标签会应用到该文件夹中的所有文档。": "These tags will be applied to every document in this folder.",
+  "输入标签，按回车添加": "Type a tag and press Enter",
 };

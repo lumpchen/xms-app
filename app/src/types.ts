@@ -12,6 +12,8 @@ export interface Source {
   extensions: string[];
   /** the folder still exists on disk */
   exists: boolean;
+  /** tags applied to every document in this folder */
+  tags: string[];
 }
 
 /** Limits deciding which files are read whole and how much of a big file is indexed. */

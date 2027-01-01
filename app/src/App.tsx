@@ -233,11 +233,13 @@ export default function App() {
     }
   }
 
-  /** The folder is added only now, with the chosen types; saving the types starts the scan. */
-  async function confirmNewSource(exts: string[]) {
+  /** The folder is added only now, with the chosen types and tags; saving the types starts the scan. */
+  async function confirmNewSource(exts: string[], sourceTags: string[]) {
     const p = pendingSource;
     if (!p) return;
     const id = await api.addSource(p.path);
+    // set the folder tags before the scan starts, so the scan applies them to every new document
+    await api.setSourceTags(id, sourceTags);
     await api.setSourceExtensions(id, exts);
     await refreshMeta();
     setPendingSource(null);
@@ -530,6 +532,7 @@ export default function App() {
           path={pendingSource.path}
           types={pendingSource.types}
           initial={pendingSource.initial}
+          allTags={tags}
           onConfirm={confirmNewSource}
           onCancel={() => setPendingSource(null)}
         />

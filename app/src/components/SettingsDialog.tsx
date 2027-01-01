@@ -157,6 +157,11 @@ export function SettingsDialog(p: Props) {
                         {!s.exists && <span className="badge warn">{t("目录已不存在")}</span>}
                         <button className="icon danger" title={t("移除（不删除文件）")} onClick={() => p.onRemoveSource(s)}>×</button>
                       </div>
+                      {s.tags.length > 0 && (
+                        <div className="src-tags">
+                          {s.tags.map((name) => <span key={name} className="badge tag">{name}</span>)}
+                        </div>
+                      )}
                       <StatsSummary stats={statsOf(s.id)} />
                       {open === s.id && <FolderTypes source={s} scanning={p.scanning} onApply={(exts) => p.onSetExtensions(s, exts)} />}
                       {open === s.id && <FolderStats stats={statsOf(s.id)} />}

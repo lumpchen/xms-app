@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
+import type { Tag } from "../types";
 
 interface Props {
   path: string;
@@ -7,16 +8,29 @@ interface Props {
   types: string[];
   /** the types ticked when the dialog opens */
   initial: string[];
-  onConfirm: (exts: string[]) => Promise<void>;
+  /** existing tags, offered as suggestions for the folder tags */
+  allTags: Tag[];
+  onConfirm: (exts: string[], tags: string[]) => Promise<void>;
   onCancel: () => void;
 }
 
+function normalizeTags(names: string[]): string[] {
+  const out: string[] = [];
+  for (const raw of names) {
+    const name = raw.trim();
+    if (name && !out.some((n) => n.toLowerCase() === name.toLowerCase())) out.push(name);
+  }
+  return out;
+}
+
 /**
- * Shown after picking a folder, before the folder is added: the user picks which file types to collect, then the
- * scan starts. Cancelling leaves the library untouched.
+ * Shown after picking a folder, before the folder is added: the user picks which file types to collect and optional
+ * tags for all files in the folder, then the scan starts. Cancelling leaves the library untouched.
  */
-export function SourceTypesDialog({ path, types, initial, onConfirm, onCancel }: Props) {
+export function SourceTypesDialog({ path, types, initial, allTags, onConfirm, onCancel }: Props) {
   const [on, setOn] = useState<Set<string>>(() => new Set(initial));
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -39,11 +53,19 @@ export function SourceTypesDialog({ path, types, initial, onConfirm, onCancel }:
       return n;
     });
 
+  const addTags = (raw: string) => {
+    const added = normalizeTags(raw.split(/[,，]/));
+    if (added.length) setTags((cur) => normalizeTags([...cur, ...added]));
+    setTagInput("");
+  };
+
   const confirm = async () => {
+    const pending = tagInput.trim() ? normalizeTags(tagInput.split(/[,，]/)) : [];
+    const finalTags = normalizeTags([...tags, ...pending]);
     setBusy(true);
     setErr(null);
     try {
-      await onConfirm(types.filter((e) => on.has(e)));
+      await onConfirm(types.filter((e) => on.has(e)), finalTags);
     } catch (e) {
       setErr(String(e));
       setBusy(false);
@@ -68,6 +90,38 @@ export function SourceTypesDialog({ path, types, initial, onConfirm, onCancel }:
           <span className="muted">{t("已选 {n} / {total} 种", { n: on.size, total: types.length })}</span>
         </div>
         {on.size === 0 && <p className="hint">{t("至少要选一种类型")}</p>}
+        <div className="source-tags">
+          <h3>{t("文件夹标签")}</h3>
+          <p className="ac-hint">{t("这些标签会应用到该文件夹中的所有文档。")}</p>
+          <div className="tagbox source-tagbox">
+            {tags.map((name) => (
+              <span key={name} className="badge tag">
+                {name}
+                <button type="button" title={t("移除标签")} disabled={busy} onClick={() => setTags((cur) => cur.filter((n) => n !== name))}>×</button>
+              </span>
+            ))}
+            <input
+              type="text"
+              list="source-tag-options"
+              value={tagInput}
+              disabled={busy}
+              placeholder={t("输入标签，按回车添加")}
+              onChange={(e) => setTagInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addTags(tagInput);
+                }
+              }}
+              onBlur={() => tagInput.trim() && addTags(tagInput)}
+            />
+            <datalist id="source-tag-options">
+              {allTags.filter((tg) => !tags.some((n) => n.toLowerCase() === tg.name.toLowerCase())).map((tg) => (
+                <option key={tg.id} value={tg.name} />
+              ))}
+            </datalist>
+          </div>
+        </div>
         {err && <p className="source-types-error" role="alert">{err}</p>}
         <div className="ac-actions">
           <button type="button" disabled={busy} onClick={onCancel}>{t("取消")}</button>

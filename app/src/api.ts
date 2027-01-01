@@ -18,6 +18,7 @@ export const api = {
   listSources: () => invoke<Source[]>("list_sources"),
   sourceStats: () => invoke<SourceStats[]>("source_stats"),
   addSource: (path: string) => invoke<number>("add_source", { path }),
+  setSourceTags: (id: number, tags: string[]) => invoke<void>("set_source_tags", { id, tags }),
   defaultExtensions: () => invoke<string[]>("default_extensions"),
   getIndexLimits: () => invoke<IndexLimits>("get_index_limits"),
   setIndexLimits: (limits: IndexLimits) => invoke<IndexLimits>("set_index_limits", { limits }),
