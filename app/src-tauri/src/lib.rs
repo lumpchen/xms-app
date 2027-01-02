@@ -20,7 +20,6 @@ use xms_core::pdf_edit::{AddSpec, EditSession};
 use xms_core::{Document, IndexLimits, Library, ScanReport, SearchHit, SearchQuery, Tag, DEFAULT_EXTENSIONS};
 
 mod ask;
-mod compare;
 mod edit_ai;
 mod embed;
 mod models;
@@ -1559,7 +1558,6 @@ pub fn run() {
             get_document,
             get_content,
             get_html_source,
-            compare::compare_docx,
             get_content_pages,
             get_thumbnail,
             trace_preview,

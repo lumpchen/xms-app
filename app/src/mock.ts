@@ -113,13 +113,6 @@ export function installMock() {
         case "get_document": return docs.find((d) => d.id === a.id) ?? null;
         case "get_html_source":
           return "<html><head><title>Guide</title></head><body><h1>Guide</h1><p>This is an <b>HTML</b> file preview.</p><ul><li>One</li><li>Two</li></ul><script>alert(1)</script></body></html>";
-        case "compare_docx":
-          return [
-            { kind: "equal", left_no: 1, right_no: 1, left: "Quarterly Report", right: "Quarterly Report" },
-            { kind: "change", left_no: 2, right_no: 2, left: "Revenue: 100", right: "Revenue: 120" },
-            { kind: "delete", left_no: 3, right_no: null, left: "Old paragraph", right: null },
-            { kind: "insert", left_no: null, right_no: 3, left: null, right: "New paragraph" },
-          ];
         case "get_content":
           if (docs.find((d) => d.id === a.id)?.ext === "md")
             return "# 会议纪要\n\n## 议题\n\n- **预算**：Q3 超支 `12%`\n- 合同 [链接](https://example.com)\n\n| 项目 | 金额 |\n|---|---|\n| 采购 | 1,200 |\n\n| MoneyFactor | APR | RV | MoneyFactor | APR | RV | MoneyFactor | APR | RV | MoneyFactor | APR | RV | MoneyFactor |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| 0.00125 | 3.0% | 55% | 0.00131 | 3.1% | 54% | 0.00140 | 3.4% | 53% | 0.00150 | 3.6% | 52% | 0.00160 |\n\n> 下次会议 12 月\n\n```\nnpm run build\n```\n\n<script>alert(1)</script>\n\n<p align=\"center\"><b>内嵌粗体</b> <kbd>Ctrl</kbd> <br> 换行</p>\n\n<details><summary>展开</summary>隐藏内容</details>\n\n<div style=\"color:red\" onclick=\"alert(2)\">带事件</div>\n\n<a href=\"javascript:alert(3)\">坏链接</a> <iframe src=\"https://example.com\"></iframe>\n";

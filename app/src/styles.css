@@ -759,23 +759,20 @@ button.stat-chip.warn.on { background: #c98a00; }
 .selbar button.danger:hover { border-color: #c62828; background: #fdecea; }
 .selbar button:disabled { opacity: 0.45; cursor: default; }
 
-/* compare two Word documents */
+/* compare two Word documents, page by page */
 .compare-viewer { width: min(96vw, 1180px); }
 .compare-head { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); background: var(--bg); }
 .compare-head > div { padding: 8px 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .compare-head > div + div { border-left: 1px solid var(--line); }
 .compare-name { display: block; font-weight: 400; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.compare-body { flex: 1; min-height: 0; overflow: auto; font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; background: var(--panel); }
-.compare-row { display: grid; grid-template-columns: 1fr 1fr; }
-.compare-cell { display: flex; gap: 8px; min-width: 0; padding: 1px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.compare-cell.left { border-right: 1px solid var(--line); }
-.compare-ln { flex: none; width: 34px; text-align: right; color: var(--muted); user-select: none; font-variant-numeric: tabular-nums; }
-.compare-text { flex: 1; min-width: 0; }
-.compare-row.delete .left, .compare-row.change .left { background: rgba(220, 38, 38, 0.12); }
-.compare-row.insert .right, .compare-row.change .right { background: rgba(22, 163, 74, 0.13); }
-.compare-row.delete .right, .compare-row.insert .left { background: var(--bg); }
-.compare-error, .compare-empty { padding: 24px; text-align: center; color: var(--muted); }
-.compare-error { color: var(--danger); }
+.compare-stage { flex: 1; min-height: 0; overflow: auto; background: var(--bg); display: flex; padding: 16px; }
+.compare-stage.pannable { cursor: grab; }
+.compare-stage.panning, .compare-stage.panning * { cursor: grabbing !important; user-select: none; }
+.compare-pages { display: flex; align-items: flex-start; gap: 24px; margin: auto; flex: none; }
+.compare-pane { flex: none; display: grid; place-items: center; }
+.compare-pane img { display: block; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 8px rgba(0, 0, 0, 0.18); }
+.compare-missing { width: 100%; height: 100%; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted); background: var(--panel); font-size: 13px; }
+.compare-missing.compare-error { color: var(--danger); }
 
 .ask-head { gap: 8px; }
 .ask-head button { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--sel); color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }

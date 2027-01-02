@@ -492,9 +492,5 @@ export const en: Record<string, string> = {
   "比较两个 .docx 文件": "Compare two .docx files",
   "只能比较两个 .docx 文件": "Only two .docx files can be compared",
   "交换左右": "Swap sides",
-  "正在比较…": "Comparing…",
-  "两个文档内容相同": "The two documents have the same content",
-  "内容相同": "No differences",
-  "差异 {n} 行": "{n} differing lines",
-  "比较失败：{m}": "Comparison failed: {m}",
+  "此页不存在": "This page does not exist",
 };
