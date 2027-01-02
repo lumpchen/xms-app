@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, confirmAction, onScan, pickFolder } from "./api";
 import { t, useLang } from "./i18n";
 import { DetailPane } from "./components/DetailPane";
-import { DocxCompare } from "./components/DocxCompare";
+import { DocCompare, canCompareDoc } from "./components/DocCompare";
 import { AskDialog } from "./components/AskDialog";
 import { SettingsDialog, type Tab as SettingsTab } from "./components/SettingsDialog";
 import { ResultList, type ViewMode } from "./components/ResultList";
@@ -360,7 +360,7 @@ export default function App() {
   }
 
   const checkedDocs = hits.filter((h) => checked.has(h.doc.id)).map((h) => h.doc);
-  const canCompare = checked.size === 2 && checkedDocs.length === 2 && checkedDocs.every((d) => d.ext === "docx");
+  const canCompare = checked.size === 2 && checkedDocs.length === 2 && checkedDocs.every(canCompareDoc);
 
   return (
     <div className="app">
@@ -491,7 +491,7 @@ export default function App() {
             {checked.size === 2 && (
               <button
                 disabled={!canCompare}
-                title={canCompare ? t("比较两个 .docx 文件") : t("只能比较两个 .docx 文件")}
+                title={canCompare ? t("比较两个文档") : t("只能比较两个支持页面预览的文档")}
                 onClick={() => canCompare && setCompareDocs([checkedDocs[0], checkedDocs[1]])}
               >
                 {t("比较")}
@@ -552,7 +552,7 @@ export default function App() {
           setReload((n) => n + 1);
         }}
       />
-      {compareDocs && <DocxCompare docs={compareDocs} onClose={() => setCompareDocs(null)} />}
+      {compareDocs && <DocCompare docs={compareDocs} onClose={() => setCompareDocs(null)} />}
       {traceOpen && <TraceDialog onClose={() => setTraceOpen(false)} selectedId={selectedId} />}
       {pendingSource && (
         <SourceTypesDialog

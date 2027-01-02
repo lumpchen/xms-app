@@ -489,8 +489,8 @@ export const en: Record<string, string> = {
   "拖动调整窗口大小": "Drag to resize window",
   "文档比较": "Compare documents",
   "比较": "Compare",
-  "比较两个 .docx 文件": "Compare two .docx files",
-  "只能比较两个 .docx 文件": "Only two .docx files can be compared",
+  "比较两个文档": "Compare two documents",
+  "只能比较两个支持页面预览的文档": "Only two documents with page previews can be compared",
   "交换左右": "Swap sides",
   "此页不存在": "This page does not exist",
 };

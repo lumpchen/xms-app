@@ -14,8 +14,19 @@ const GAP = 24;
 
 type Shot = { url: string; w: number; h: number };
 
-/** Side-by-side rendered page comparison of two .docx documents with shared page/zoom/pan controls. */
-export function DocxCompare({ docs, onClose }: { docs: [Doc, Doc]; onClose: () => void }) {
+/** Formats whose pages can be drawn on demand by the backend. */
+const PAGE_PREVIEW_EXTS = new Set([
+  "pdf", "docx", "pptx", "xlsx", "xlsm", "xls",
+  "png", "jpg", "jpeg", "bmp", "webp", "tif", "tiff",
+]);
+
+/** Whether a document can open in the page comparison view. */
+export function canCompareDoc(doc: Doc): boolean {
+  return PAGE_PREVIEW_EXTS.has(doc.ext.toLowerCase());
+}
+
+/** Side-by-side rendered page comparison of two documents with shared page/zoom/pan controls. */
+export function DocCompare({ docs, onClose }: { docs: [Doc, Doc]; onClose: () => void }) {
   const [order, setOrder] = useState<[Doc, Doc]>(docs);
   const counts: [number, number] = [Math.max(1, order[0].pages ?? 1), Math.max(1, order[1].pages ?? 1)];
   const last = Math.max(counts[0], counts[1]) - 1;
