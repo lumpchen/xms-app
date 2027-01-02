@@ -166,7 +166,10 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: pv-spin 0.8s linear infinite; }
 @keyframes pv-spin { to { transform: rotate(360deg); } }
 .viewer-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.55); display: grid; place-items: center; }
-.viewer { width: min(94vw, 1100px); height: 92vh; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.viewer { position: relative; width: min(94vw, 1100px); height: 92vh; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); overflow: hidden; }
+.viewer-resize { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; z-index: 30; touch-action: none; }
+.viewer-resize::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); opacity: 0.65; }
+.viewer-resize:hover::after { border-color: var(--accent); opacity: 1; }
 .viewer-bar { flex: none; display: flex; align-items: center; gap: 16px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .viewer-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .viewer-controls { flex: none; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 28px; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--muted); }
@@ -754,6 +757,25 @@ button.stat-chip.warn.on { background: #c98a00; }
 .selbar button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 4px 12px; cursor: pointer; color: inherit; }
 .selbar button.danger { color: #c62828; }
 .selbar button.danger:hover { border-color: #c62828; background: #fdecea; }
+.selbar button:disabled { opacity: 0.45; cursor: default; }
+
+/* compare two Word documents */
+.compare-viewer { width: min(96vw, 1180px); }
+.compare-head { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); background: var(--bg); }
+.compare-head > div { padding: 8px 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.compare-head > div + div { border-left: 1px solid var(--line); }
+.compare-name { display: block; font-weight: 400; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compare-body { flex: 1; min-height: 0; overflow: auto; font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; background: var(--panel); }
+.compare-row { display: grid; grid-template-columns: 1fr 1fr; }
+.compare-cell { display: flex; gap: 8px; min-width: 0; padding: 1px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare-cell.left { border-right: 1px solid var(--line); }
+.compare-ln { flex: none; width: 34px; text-align: right; color: var(--muted); user-select: none; font-variant-numeric: tabular-nums; }
+.compare-text { flex: 1; min-width: 0; }
+.compare-row.delete .left, .compare-row.change .left { background: rgba(220, 38, 38, 0.12); }
+.compare-row.insert .right, .compare-row.change .right { background: rgba(22, 163, 74, 0.13); }
+.compare-row.delete .right, .compare-row.insert .left { background: var(--bg); }
+.compare-error, .compare-empty { padding: 24px; text-align: center; color: var(--muted); }
+.compare-error { color: var(--danger); }
 
 .ask-head { gap: 8px; }
 .ask-head button { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--sel); color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }

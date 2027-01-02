@@ -103,6 +103,15 @@ export interface SearchHit {
   page?: number | null;
 }
 
+/** One aligned row of a two-document diff. */
+export interface DiffRow {
+  kind: "equal" | "change" | "delete" | "insert";
+  left_no: number | null;
+  right_no: number | null;
+  left: string | null;
+  right: string | null;
+}
+
 export interface ScanReport {
   added: number;
   updated: number;

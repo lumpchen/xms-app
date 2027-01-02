@@ -14,6 +14,7 @@ import { UnlockForm } from "./UnlockForm";
 import { loadThumb } from "./Thumb";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { JsonView } from "./JsonView";
+import { ViewerResizeHandle } from "./ViewerResizeHandle";
 import { applyDomHighlights, clearDomHighlights, collectTextRanges, scrollRangeIntoView } from "../domFind";
 
 /**
@@ -657,6 +658,7 @@ export function DetailPane({ id, startPage = 0, allTags, onChanged, onDeleted }:
               <pre ref={preHostRef} className="text-preview viewer-text">{text}</pre>
             )}
           </div>
+          <ViewerResizeHandle />
         </div>
       )}
       {zoom && !isGrid && !isText && (

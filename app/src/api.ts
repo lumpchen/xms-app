@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { ask, open, save } from "@tauri-apps/plugin-dialog";
-import type { Doc, EditAnswer, MarkState, SourceStats, WatermarkPlan, EmbedConfigView, EmbedStatus, LlmConfigInput, LlmConfigView, LlmStatus, ModelInfo, AskEntry, Passage, ScanReport, GridCell, GridMatch, GridSheet, PageLayer, SearchHit, FontDir, IndexLimits, LeakTrace, BatchResult, Source, Tag } from "./types";
+import type { Doc, EditAnswer, MarkState, SourceStats, WatermarkPlan, EmbedConfigView, EmbedStatus, LlmConfigInput, LlmConfigView, LlmStatus, ModelInfo, AskEntry, Passage, ScanReport, GridCell, GridMatch, GridSheet, PageLayer, SearchHit, FontDir, IndexLimits, LeakTrace, BatchResult, Source, Tag, DiffRow } from "./types";
 
 export const api = {
   /** reads the invisible watermark of a leaked screenshot or PDF; null when none was found */
@@ -37,6 +37,7 @@ export const api = {
   getDocument: (id: number) => invoke<Doc | null>("get_document", { id }),
   getContent: (id: number) => invoke<string>("get_content", { id }),
   getHtmlSource: (id: number) => invoke<string>("get_html_source", { id }),
+  compareDocx: (a: number, b: number) => invoke<DiffRow[]>("compare_docx", { a, b }),
   getContentPages: (id: number) => invoke<string[]>("get_content_pages", { id }),
   getThumbnail: (id: number) => invoke<ArrayBuffer>("get_thumbnail", { id }),
   gridMeta: (id: number) => invoke<GridSheet[]>("grid_meta", { id }),

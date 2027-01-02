@@ -17,6 +17,7 @@ import { useDocxEditor } from "./useDocxEditor";
 import { DocxToolbar } from "./DocxToolbar";
 import { DocxEditLayer } from "./DocxEditLayer";
 import { SlideShow } from "./SlideShow";
+import { ViewerResizeHandle } from "./ViewerResizeHandle";
 import { t } from "../i18n";
 
 /** Render resolution of the viewer (the side pane uses 1.6). A zoom of 100% shows the page at scale 1. */
@@ -889,6 +890,7 @@ export function PreviewViewer({ doc, page: initialPage, maxPage: knownMax, onClo
             onCancel={() => setAdding(null)}
           />
         )}
+        <ViewerResizeHandle />
       </div>
     </div>
   );

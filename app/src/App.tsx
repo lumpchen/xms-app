@@ -3,13 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, confirmAction, onScan, pickFolder } from "./api";
 import { t, useLang } from "./i18n";
 import { DetailPane } from "./components/DetailPane";
+import { DocxCompare } from "./components/DocxCompare";
 import { AskDialog } from "./components/AskDialog";
 import { SettingsDialog, type Tab as SettingsTab } from "./components/SettingsDialog";
 import { ResultList, type ViewMode } from "./components/ResultList";
 import { TraceDialog } from "./components/TraceDialog";
 import { SourceTypesDialog } from "./components/SourceTypesDialog";
 import { Sidebar } from "./components/Sidebar";
-import type { FontDir, ScanReport, SearchHit, Source, Tag } from "./types";
+import type { Doc, FontDir, ScanReport, SearchHit, Source, Tag } from "./types";
 import "./styles.css";
 
 const PAGE = 50;
@@ -65,6 +66,8 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   /** documents ticked for a group action; empty when only `selectedId` is chosen */
   const [checked, setChecked] = useState<Set<number>>(new Set());
+  /** two .docx documents open in the compare dialog */
+  const [compareDocs, setCompareDocs] = useState<[Doc, Doc] | null>(null);
   /** where a Shift-click range starts */
   const anchor = useRef<number | null>(null);
   // bumped to force the current search to re-run (after a scan or a tag change)
@@ -356,6 +359,9 @@ export default function App() {
     setActiveTags((t) => (t.includes(name) ? t.filter((x) => x !== name) : [...t, name]));
   }
 
+  const checkedDocs = hits.filter((h) => checked.has(h.doc.id)).map((h) => h.doc);
+  const canCompare = checked.size === 2 && checkedDocs.length === 2 && checkedDocs.every((d) => d.ext === "docx");
+
   return (
     <div className="app">
       <Sidebar
@@ -482,6 +488,15 @@ export default function App() {
         {!askOpen && checked.size > 0 && (
           <div className="selbar" role="toolbar" aria-label={t("多选")}>
             <span>{t("已选 {n} 项", { n: checked.size })}</span>
+            {checked.size === 2 && (
+              <button
+                disabled={!canCompare}
+                title={canCompare ? t("比较两个 .docx 文件") : t("只能比较两个 .docx 文件")}
+                onClick={() => canCompare && setCompareDocs([checkedDocs[0], checkedDocs[1]])}
+              >
+                {t("比较")}
+              </button>
+            )}
             <button className="danger" onClick={deleteSelected}>{t("删除")}</button>
             <button onClick={() => setChecked(new Set())}>{t("取消选择")}</button>
           </div>
@@ -537,6 +552,7 @@ export default function App() {
           setReload((n) => n + 1);
         }}
       />
+      {compareDocs && <DocxCompare docs={compareDocs} onClose={() => setCompareDocs(null)} />}
       {traceOpen && <TraceDialog onClose={() => setTraceOpen(false)} selectedId={selectedId} />}
       {pendingSource && (
         <SourceTypesDialog
